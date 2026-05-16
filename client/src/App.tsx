@@ -13,6 +13,7 @@ import PushNotifications from './routes/PushNotifications';
 import DecisionTree from './routes/DecisionTree';
 import ScalingLab from './routes/ScalingLab';
 import Playground from './routes/Playground';
+import CompareMode from './routes/CompareMode';
 
 import { NetworkProvider } from './contexts/NetworkContext';
 
@@ -22,6 +23,7 @@ function App() {
       <Router>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/compare" element={<CompareMode />} />
           <Route path="/short-polling" element={<ShortPolling />} />
           <Route path="/long-polling" element={<LongPolling />} />
           <Route path="/sse" element={<SSE />} />
