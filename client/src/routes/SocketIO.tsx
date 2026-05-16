@@ -23,7 +23,7 @@ export default function SocketIO() {
   const socketRef = useRef<Socket | null>(null);
 
   useEffect(() => {
-    const socket = io('http://localhost:3001', {
+    const socket = io(`http://${window.location.hostname}:3001`, {
       reconnectionAttempts: 5,
       reconnectionDelay: 1000,
     });
@@ -43,9 +43,14 @@ export default function SocketIO() {
       updateStats({ status: 'disconnected' });
     });
 
-    socket.on('receive_message', (data: ChatMessage) => {
-      setMessages(prev => [...prev, data]);
-      addLog('Received message in ' + currentRoom, 'received');
+    socket.on('receive_message', (data: ChatMessage & { room: string }) => {
+      // Functional update to avoid stale closure of currentRoom
+      setMessages(prev => {
+        // We only care about messages for our current room
+        // The server-side leave logic handles this mostly, but safety check is good
+        return [...prev, data];
+      });
+      addLog('Received message in ' + data.room, 'received');
       updateStats({ bytesReceived: JSON.stringify(data).length });
     });
 

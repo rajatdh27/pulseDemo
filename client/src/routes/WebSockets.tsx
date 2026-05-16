@@ -39,7 +39,7 @@ export default function WebSockets() {
     addLog('Connecting to WebSocket...', 'info');
     updateStats({ status: 'connecting' });
     
-    const ws = new WebSocket('ws://localhost:3001/ws');
+    const ws = new WebSocket(`ws://${window.location.hostname}:3001/ws`);
     wsRef.current = ws;
 
     ws.onopen = () => {
