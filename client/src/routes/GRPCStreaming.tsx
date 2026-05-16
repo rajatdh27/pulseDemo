@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import DemoShell from '../components/DemoShell';
 import { useNetwork } from '../contexts/NetworkContext';
-import { Layers, ArrowRight, Play, Server, User } from 'lucide-react';
+import { Layers, ArrowRight, Play, Server, User, Info } from 'lucide-react';
 
 type GRPCMode = 'unary' | 'server-stream' | 'client-stream' | 'bidi';
 

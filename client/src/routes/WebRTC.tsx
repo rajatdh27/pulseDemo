@@ -7,6 +7,7 @@ export default function WebRTC() {
   const [localStream, setLocalStream] = useState<MediaStream | null>(null);
   const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
   const [isCalling, setIsCalling] = useState(false);
+  const [isConnected, setIsConnected] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
   
   const { addLog, updateStats } = useNetwork();
