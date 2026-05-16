@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   Home, 
   Clock, 
@@ -20,6 +20,7 @@ import {
   Code,
   Layout
 } from 'lucide-react';
+import { useNetwork } from '../contexts/NetworkContext';
 
 const navItems = [
   { path: '/', label: 'Home', icon: Home },
@@ -35,8 +36,6 @@ const navItems = [
   { path: '/push-notifications', label: 'Push Notifications', icon: Bell },
 ];
 
-import { useNetwork } from '../contexts/NetworkContext';
-
 interface DemoShellProps {
   children: React.ReactNode;
   title: string;
@@ -48,6 +47,7 @@ export default function DemoShell({ children, title, description }: DemoShellPro
   const [isInspectorOpen, setIsInspectorOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'demo' | 'how' | 'when'>('demo');
   const location = useLocation();
+  const navigate = useNavigate();
   const { stats, logs } = useNetwork();
 
   return (
@@ -104,7 +104,7 @@ export default function DemoShell({ children, title, description }: DemoShellPro
           <div className="flex items-center space-x-4">
             <button 
               className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-medium flex items-center transition-colors"
-              onClick={() => {}}
+              onClick={() => navigate('/compare')}
             >
               <Layout size={16} className="mr-2" />
               Compare
@@ -164,22 +164,27 @@ export default function DemoShell({ children, title, description }: DemoShellPro
                 <div className="bg-green-50 p-6 rounded-xl border border-green-100">
                   <h3 className="font-bold text-green-800 mb-2">Pros</h3>
                   <ul className="text-green-700 text-sm space-y-2">
-                    <li>• Advantage 1</li>
-                    <li>• Advantage 2</li>
+                    <li>• Native support in browsers (no libraries needed)</li>
+                    <li>• Extremely efficient for one-way server-to-client streams</li>
+                    <li>• Automatic reconnection and event ID tracking built-in</li>
                   </ul>
                 </div>
                 <div className="bg-red-50 p-6 rounded-xl border border-red-100">
                   <h3 className="font-bold text-red-800 mb-2">Cons</h3>
                   <ul className="text-red-700 text-sm space-y-2">
-                    <li>• Disadvantage 1</li>
-                    <li>• Disadvantage 2</li>
+                    <li>• Unidirectional only (Client cannot send back)</li>
+                    <li>• Limited number of concurrent connections per browser/domain</li>
+                    <li>• HTTP-only (cannot use binary protocols directly)</li>
                   </ul>
                 </div>
               </div>
             </div>
           )}
           
-          <button className="fixed bottom-8 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-3 rounded-full shadow-lg flex items-center hover:bg-slate-800 transition-all active:scale-95 z-40">
+          <button 
+            onClick={() => navigate('/playground')}
+            className="fixed bottom-8 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-3 rounded-full shadow-lg flex items-center hover:bg-slate-800 transition-all active:scale-95 z-40"
+          >
             <Code size={18} className="mr-2" />
             Show me the wire
           </button>
