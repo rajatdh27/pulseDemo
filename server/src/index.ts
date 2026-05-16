@@ -7,6 +7,7 @@ import pollingRouter from './routes/polling';
 import sseRouter from './routes/sse';
 import { setupWebSockets } from './ws';
 import { setupSocketIO } from './ws/socketio';
+import { setupMQTT } from './mqtt';
 
 dotenv.config();
 
@@ -26,6 +27,7 @@ app.get('/api/health', (req, res) => {
 
 setupWebSockets(httpServer);
 setupSocketIO(httpServer);
+setupMQTT(httpServer);
 
 httpServer.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
