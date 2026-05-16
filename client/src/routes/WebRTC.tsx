@@ -7,7 +7,7 @@ export default function WebRTC() {
   const [localStream, setLocalStream] = useState<MediaStream | null>(null);
   const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
   const [isCalling, setIsCalling] = useState(false);
-  const [isConnected, setIsConnected] = useState(false);
+  const [isCopied, setIsCopied] = useState(false);
   
   const { addLog, updateStats } = useNetwork();
   const pcRef = useRef<RTCPeerConnection | null>(null);
@@ -23,23 +23,34 @@ export default function WebRTC() {
   };
 
   useEffect(() => {
-    wsRef.current = new WebSocket(`ws://${window.location.hostname}:3001/ws`);
-    wsRef.current.onmessage = async (event) => {
-      const data = JSON.parse(event.data);
-      if (data.type === 'offer') {
-        handleOffer(data.offer);
-      } else if (data.type === 'answer') {
-        handleAnswer(data.answer);
-      } else if (data.type === 'candidate') {
-        handleCandidate(data.candidate);
-      }
-    };
+    // Small delay to prevent React StrictMode connection issues
+    const timer = setTimeout(() => {
+      wsRef.current = new WebSocket(`ws://${window.location.hostname}:3001/webrtc`);
+      wsRef.current.onmessage = async (event) => {
+        const data = JSON.parse(event.data);
+        if (data.type === 'offer') {
+          handleOffer(data.offer);
+        } else if (data.type === 'answer') {
+          handleAnswer(data.answer);
+        } else if (data.type === 'candidate') {
+          handleCandidate(data.candidate);
+        }
+      };
+    }, 100);
 
     return () => {
+      clearTimeout(timer);
       wsRef.current?.close();
       stopCall();
     };
   }, []);
+
+  const copyLink = () => {
+    navigator.clipboard.writeText(window.location.href);
+    setIsCopied(true);
+    setTimeout(() => setIsCopied(false), 2000);
+  };
+
 
   const startLocalStream = async () => {
     try {
@@ -167,7 +178,7 @@ export default function WebRTC() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-6">
               <span className="text-white font-bold text-sm">Remote Peer</span>
             </div>
-            {!isConnected && (
+            {!remoteStream && (
               <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-500">
                 <VideoOff size={48} className="mb-4 opacity-20" />
                 <p className="text-sm font-medium">Waiting for peer...</p>
@@ -197,9 +208,12 @@ export default function WebRTC() {
               End Call
             </button>
           )}
-          <button className="flex items-center px-8 py-4 bg-white border border-slate-200 text-slate-700 rounded-2xl font-bold hover:bg-slate-50 transition-all shadow-sm active:scale-95">
-            <Share2 size={20} className="mr-3 text-blue-600" />
-            Share Room Link
+          <button 
+            onClick={copyLink}
+            className="flex items-center px-8 py-4 bg-white border border-slate-200 text-slate-700 rounded-2xl font-bold hover:bg-slate-50 transition-all shadow-sm active:scale-95"
+          >
+            <Share2 size={20} className={`mr-3 ${isCopied ? 'text-green-500' : 'text-blue-600'}`} />
+            {isCopied ? 'Link Copied!' : 'Share Room Link'}
           </button>
         </div>
 

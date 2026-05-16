@@ -1,16 +1,17 @@
 import { WebSocketServer, WebSocket } from 'ws';
 
-const messageBuffer: any[] = [];
+// Separate buffers for different types of messages
+const drawingBuffer: any[] = [];
 const MAX_BUFFER = 100;
 
 export function createWSHandler() {
   const wss = new WebSocketServer({ noServer: true });
 
   wss.on('connection', (ws) => {
-    console.log('Client connected via Raw WebSocket');
+    console.log('Client connected via Drawing WebSocket');
 
     // Send buffered messages to the new client
-    messageBuffer.forEach(msg => {
+    drawingBuffer.forEach(msg => {
       ws.send(JSON.stringify(msg));
     });
 
@@ -18,9 +19,11 @@ export function createWSHandler() {
       try {
         const data = JSON.parse(message.toString());
         
-        // Store in buffer
-        messageBuffer.push(data);
-        if (messageBuffer.length > MAX_BUFFER) messageBuffer.shift();
+        // Store drawing/chat actions in buffer
+        if (data.type === 'draw' || data.type === 'chat') {
+          drawingBuffer.push(data);
+          if (drawingBuffer.length > MAX_BUFFER) drawingBuffer.shift();
+        }
         
         // Broadcast to others
         wss.clients.forEach((client) => {
@@ -32,9 +35,31 @@ export function createWSHandler() {
         console.error('WS Broadcast Error:', e);
       }
     });
+  });
 
-    ws.on('close', () => {
-      console.log('Raw WebSocket Client disconnected');
+  return wss;
+}
+
+export function createWebRTCHandler() {
+  const wss = new WebSocketServer({ noServer: true });
+
+  wss.on('connection', (ws) => {
+    console.log('Client connected via WebRTC Signaling');
+
+    ws.on('message', (message) => {
+      // Signaling data is transient, do NOT buffer it
+      try {
+        const data = JSON.parse(message.toString());
+        
+        // Broadcast signaling data (offers/answers/candidates) to other peers
+        wss.clients.forEach((client) => {
+          if (client !== ws && client.readyState === WebSocket.OPEN) {
+            client.send(JSON.stringify(data));
+          }
+        });
+      } catch (e) {
+        console.error('WebRTC Signaling Error:', e);
+      }
     });
   });
 

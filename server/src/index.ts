@@ -11,7 +11,7 @@ import wsStream from 'websocket-stream';
 import pollingRouter from './routes/polling';
 import sseRouter from './routes/sse';
 import pushRouter from './routes/push';
-import { createWSHandler } from './ws';
+import { createWSHandler, createWebRTCHandler } from './ws';
 import { createSocketIOHandler } from './ws/socketio';
 
 dotenv.config();
@@ -32,10 +32,10 @@ app.get('/api/health', (req, res) => {
 });
 
 // Initialize handlers
-const wss = createWSHandler();
+const drawingWss = createWSHandler();
+const webrtcWss = createWebRTCHandler();
 const io = createSocketIOHandler();
 const mqttBroker = new Aedes();
-// Create a separate WSS for MQTT to handle the handshake
 const mqttWss = new WebSocketServer({ noServer: true });
 
 // Attach Socket.IO to the HTTP server
@@ -46,8 +46,12 @@ httpServer.on('upgrade', (request, socket, head) => {
   const { pathname } = parse(request.url || '');
 
   if (pathname === '/ws') {
-    wss.handleUpgrade(request, socket, head, (ws) => {
-      wss.emit('connection', ws, request);
+    drawingWss.handleUpgrade(request, socket, head, (ws) => {
+      drawingWss.emit('connection', ws, request);
+    });
+  } else if (pathname === '/webrtc') {
+    webrtcWss.handleUpgrade(request, socket, head, (ws) => {
+      webrtcWss.emit('connection', ws, request);
     });
   } else if (pathname === '/mqtt') {
     mqttWss.handleUpgrade(request, socket, head, (ws) => {
@@ -55,8 +59,7 @@ httpServer.on('upgrade', (request, socket, head) => {
       mqttBroker.handle(stream);
     });
   } else if (pathname?.startsWith('/socket.io')) {
-    // Socket.IO handles its own upgrades via the 'upgrade' listener attached in io.attach()
-    // By not calling socket.destroy() here for /socket.io, we let it pass through
+    // Socket.IO handles its own upgrades via internal listeners
   } else {
     socket.destroy();
   }
