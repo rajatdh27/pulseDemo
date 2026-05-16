@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import DemoShell from '../components/DemoShell';
 import { useNetwork } from '../contexts/NetworkContext';
 import { io, Socket } from 'socket.io-client';
-import { Hash, Users, MessageSquare, ShieldAlert } from 'lucide-react';
+import { Hash, Users, MessageSquare, ShieldAlert, Zap } from 'lucide-react';
 
 interface ChatMessage {
   userId: string;
