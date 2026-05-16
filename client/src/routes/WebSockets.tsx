@@ -59,8 +59,11 @@ export default function WebSockets() {
   useEffect(() => {
     let isMounted = true;
     let ws: WebSocket | null = null;
+    let connectTimer: NodeJS.Timeout;
 
     const connect = () => {
+      if (!isMounted) return;
+      
       addLog('Connecting to WebSocket...', 'info');
       updateStats({ status: 'connecting' });
       
@@ -110,10 +113,13 @@ export default function WebSockets() {
       };
     };
 
-    connect();
+    // Use a small delay to let React StrictMode settle its double-mount
+    // This prevents the "closed before established" warning in the console.
+    connectTimer = setTimeout(connect, 100);
 
     return () => {
       isMounted = false;
+      clearTimeout(connectTimer);
       if (ws) {
         if (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING) {
           ws.close();
