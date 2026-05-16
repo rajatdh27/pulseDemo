@@ -24,7 +24,7 @@ export default function ShortPolling() {
     updateStats({ status: 'connecting', bytesSent: (stats.requestsMade + 1) * 150 }); // Assume 150 bytes per request
 
     try {
-      const response = await fetch('http://localhost:3001/api/polling/time');
+      const response = await fetch(`http://${window.location.hostname}:3001/api/polling/time`);
       const data = await response.json();
       const endTime = Date.now();
       const latency = endTime - startTime;

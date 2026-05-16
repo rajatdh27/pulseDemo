@@ -80,7 +80,7 @@ export default function PushNotifications() {
     setIsPending(true);
     addLog(`Scheduling notification in ${delay}s...`, 'sent');
     
-    await fetch('http://localhost:3001/api/push/notify', {
+    await fetch(`http://${window.location.hostname}:3001/api/push/notify`, {
       method: 'POST',
       body: JSON.stringify({ subscription, delay }),
       headers: { 'Content-Type': 'application/json' }

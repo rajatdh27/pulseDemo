@@ -34,7 +34,7 @@ export default function LongPolling() {
     updateStats({ status: 'connecting' });
 
     try {
-      const response = await fetch('http://localhost:3001/api/polling/long');
+      const response = await fetch(`http://${window.location.hostname}:3001/api/polling/long`);
       const data = await response.json();
       
       const endTime = Date.now();

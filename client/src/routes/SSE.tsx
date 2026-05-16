@@ -21,7 +21,7 @@ export default function SSE() {
     addLog('Connecting to SSE stream...', 'info');
     updateStats({ status: 'connecting' });
     
-    const es = new EventSource('http://localhost:3001/api/sse/stream');
+    const es = new EventSource(`http://${window.location.hostname}:3001/api/sse/stream`);
     eventSourceRef.current = es;
 
     es.onopen = () => {

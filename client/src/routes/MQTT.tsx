@@ -27,7 +27,7 @@ export default function MQTT() {
   const clientRef = useRef<mqtt.MqttClient | null>(null);
 
   useEffect(() => {
-    const client = mqtt.connect('ws://localhost:3001/mqtt');
+    const client = mqtt.connect(`ws://${window.location.hostname}:3001/mqtt`);
     clientRef.current = client;
 
     client.on('connect', () => {

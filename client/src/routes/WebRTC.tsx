@@ -23,7 +23,7 @@ export default function WebRTC() {
   };
 
   useEffect(() => {
-    wsRef.current = new WebSocket('ws://localhost:3001/ws');
+    wsRef.current = new WebSocket(`ws://${window.location.hostname}:3001/ws`);
     wsRef.current.onmessage = async (event) => {
       const data = JSON.parse(event.data);
       if (data.type === 'offer') {
