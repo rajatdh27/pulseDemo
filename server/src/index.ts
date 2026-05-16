@@ -5,6 +5,7 @@ import { createServer } from 'http';
 
 import pollingRouter from './routes/polling';
 import sseRouter from './routes/sse';
+import pushRouter from './routes/push';
 import { setupWebSockets } from './ws';
 import { setupSocketIO } from './ws/socketio';
 import { setupMQTT } from './mqtt';
@@ -20,6 +21,7 @@ app.use(express.json());
 
 app.use('/api/polling', pollingRouter);
 app.use('/api/sse', sseRouter);
+app.use('/api/push', pushRouter);
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'PulseDemo API is running' });
