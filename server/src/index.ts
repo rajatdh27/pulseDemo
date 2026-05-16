@@ -1,6 +1,8 @@
+import dotenv from 'dotenv';
+dotenv.config();
+
 import express from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv';
 import { createServer } from 'http';
 import { parse } from 'url';
 import { Aedes } from 'aedes';
@@ -13,8 +15,6 @@ import sseRouter from './routes/sse';
 import pushRouter from './routes/push';
 import { createWSHandler, createWebRTCHandler } from './ws';
 import { createSocketIOHandler } from './ws/socketio';
-
-dotenv.config();
 
 const app = express();
 const httpServer = createServer(app);

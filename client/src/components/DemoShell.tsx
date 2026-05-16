@@ -18,7 +18,11 @@ import {
   ChevronRight,
   Info,
   Code,
-  Layout
+  Layout,
+  CheckCircle2,
+  AlertTriangle,
+  Lightbulb,
+  Building2
 } from 'lucide-react';
 import { useNetwork } from '../contexts/NetworkContext';
 
@@ -36,6 +40,200 @@ const navItems = [
   { path: '/push-notifications', label: 'Push Notifications', icon: Bell },
 ];
 
+interface TabContent {
+  pros: string[];
+  cons: string[];
+  useCases: string[];
+  realWorld: { name: string; logo: string }[];
+}
+
+const contentMap: Record<string, TabContent> = {
+  'Short Polling': {
+    pros: [
+      'Extremely simple to implement on both client and server',
+      'Works with any server setup (no persistent connections needed)',
+      'Stateless architecture is easy to scale horizontally',
+      'Native support in all browsers since the beginning of the web'
+    ],
+    cons: [
+      'High overhead due to repeated HTTP headers and TLS handshakes',
+      'Inefficient: most requests return empty or unchanged data',
+      'Increases server load linearly with the number of users',
+      'Updates are delayed by the polling interval (not truly real-time)'
+    ],
+    useCases: [
+      'Low-frequency data updates (e.g., checking status every 5 mins)',
+      'Simple MVPs where development speed is the priority',
+      'Environments with strict firewalls that block persistent sockets'
+    ],
+    realWorld: [
+      { name: 'Legacy Dashboards', logo: '📊' },
+      { name: 'Simple Email Clients', logo: '✉️' }
+    ]
+  },
+  'Long Polling': {
+    pros: [
+      'Better responsiveness than short polling (updates arrive when ready)',
+      'Works over standard HTTP (no special protocol needed)',
+      'Resilient to network interruptions',
+      'Good fallback for environments that don\'t support WebSockets'
+    ],
+    cons: [
+      'Server must "hold" requests, consuming resources (memory/threads)',
+      'Complexity of managing request timeouts and reconnections',
+      'Still has HTTP header overhead for every update',
+      'Can lead to "race conditions" if multiple updates happen quickly'
+    ],
+    useCases: [
+      'Chat applications needing standard HTTP compatibility',
+      'Notification systems where updates are infrequent but urgent',
+      'Fallback for old browsers'
+    ],
+    realWorld: [
+      { name: 'Early Slack/Facebook', logo: '💬' },
+      { name: 'Intercom', logo: '👋' }
+    ]
+  },
+  'Server-Sent Events (SSE)': {
+    pros: [
+      'Extremely efficient for one-way server-to-client streaming',
+      'Built-in automatic reconnection logic',
+      'Lightweight protocol (text-based, simple framing)',
+      'Native browser support via EventSource API'
+    ],
+    cons: [
+      'One-way only (unidirectional: Server → Client)',
+      'Browser connection limits (usually 6 per domain)',
+      'Text-only data by default (though JSON is easily encoded)',
+      'Requires a persistent connection on the server'
+    ],
+    useCases: [
+      'Live stock tickers and sports scores',
+      'News feeds and social media timelines',
+      'Server health monitoring and logging'
+    ],
+    realWorld: [
+      { name: 'Twitter Timelines', logo: '🐦' },
+      { name: 'Financial Terminals', logo: '📈' }
+    ]
+  },
+  'WebSockets': {
+    pros: [
+      'Full-duplex bidirectional communication',
+      'Lowest possible latency for web data exchange',
+      'Tiny overhead after the initial handshake (2-byte frames)',
+      'Supports binary data transfer (images, audio chunks)'
+    ],
+    cons: [
+      'Connection management complexity (heartbeats, reconnections)',
+      'Harder to scale horizontally (requires Redis Pub/Sub for nodes)',
+      'Can be blocked by some corporate firewalls and proxies',
+      'Stateful: servers must maintain a live socket for every user'
+    ],
+    useCases: [
+      'Multi-user collaborative tools (Miro, Google Docs)',
+      'Fast-paced online multiplayer games',
+      'Real-time trading and bidding platforms'
+    ],
+    realWorld: [
+      { name: 'Discord Chat', logo: '🎧' },
+      { name: 'Trello Boards', logo: '📋' }
+    ]
+  },
+  'Socket.IO': {
+    pros: [
+      'Feature-rich: rooms, namespaces, and broadcasting',
+      'Rock-solid automatic reconnection and transport fallbacks',
+      'Binary support out of the box',
+      'Massive community and ecosystem support'
+    ],
+    cons: [
+      'Requires Socket.IO library on both client and server',
+      'Heavier than raw WebSockets (some abstraction overhead)',
+      'Non-standard protocol (not compatible with raw WS clients)',
+      'Can be overkill for very simple use cases'
+    ],
+    useCases: [
+      'Modern chat applications with complex room logic',
+      'Real-time collaborative editors with multi-presence',
+      'Reliable notification systems across diverse devices'
+    ],
+    realWorld: [
+      { name: 'Discord Notifications', logo: '🔔' },
+      { name: 'Whiteboard Apps', logo: '✏️' }
+    ]
+  },
+  'WebRTC': {
+    pros: [
+      'True Peer-to-Peer data flow (bypasses the server)',
+      'Extreme performance for high-bandwidth media (Audio/Video)',
+      'Low latency via UDP transport',
+      'Encrypted by default (DTLS/SRTP)'
+    ],
+    cons: [
+      'High implementation complexity (signaling, ICE, STUN/TURN)',
+      'Hard to troubleshoot network issues (NAT traversal)',
+      'Not designed for many-to-many broadcasting without an SFU',
+      'Heavy CPU usage on the client'
+    ],
+    useCases: [
+      'Video conferencing and VoIP (Zoom-like apps)',
+      'High-speed file sharing between browsers',
+      'Cloud gaming and low-latency remote desktop'
+    ],
+    realWorld: [
+      { name: 'Google Meet', logo: '📹' },
+      { name: 'WhatsApp Calls', logo: '📱' }
+    ]
+  },
+  'MQTT': {
+    pros: [
+      'Extremely lightweight (perfect for low-power sensors)',
+      'Topic-based Pub/Sub architecture is very flexible',
+      'Supports Quality of Service (QoS) levels for delivery',
+      'Efficient handling of thousands of concurrent devices'
+    ],
+    cons: [
+      'Requires an MQTT Broker (server-side complexity)',
+      'Over WebSockets, requires additional bridge or proxy',
+      'Not natively built into browser APIs (requires a library)',
+      'Can have high latency if the broker is overloaded'
+    ],
+    useCases: [
+      'Smart home automation (lights, thermostats, locks)',
+      'Industrial sensor monitoring and telemetry',
+      'Mobile apps in areas with very poor connectivity'
+    ],
+    realWorld: [
+      { name: 'Home Assistant', logo: '🏠' },
+      { name: 'Tesla Telemetry', logo: '🏎️' }
+    ]
+  },
+  'Push Notifications': {
+    pros: [
+      'Works even when the browser tab/app is completely closed',
+      'Drives user re-engagement and retention',
+      'Standardized across modern desktop and mobile browsers',
+      'Operates at the OS level (appears in system trays)'
+    ],
+    cons: [
+      'Requires explicit user permission (prompt fatigue)',
+      'Implementation complexity (Service Workers, VAPID, GCM/APNs)',
+      'Delivery is not 100% guaranteed by push providers',
+      'Limited payload size and formatting'
+    ],
+    useCases: [
+      'Breaking news and urgent alerts',
+      'E-commerce order updates and shipping notices',
+      'Social media "You were tagged" messages'
+    ],
+    realWorld: [
+      { name: 'YouTube Notifications', logo: '📺' },
+      { name: 'E-commerce Alerts', logo: '🛒' }
+    ]
+  }
+};
+
 interface DemoShellProps {
   children: React.ReactNode;
   title: string;
@@ -49,6 +247,8 @@ export default function DemoShell({ children, title, description }: DemoShellPro
   const location = useLocation();
   const navigate = useNavigate();
   const { stats, logs } = useNetwork();
+
+  const info = contentMap[title] || { pros: [], cons: [], useCases: [], realWorld: [] };
 
   return (
     <div className="flex h-screen bg-slate-50 overflow-hidden font-sans text-slate-900">
@@ -148,35 +348,88 @@ export default function DemoShell({ children, title, description }: DemoShellPro
               <h2 className="text-2xl font-bold flex items-center">
                 <Info className="mr-2 text-blue-500" /> Protocol Mechanics
               </h2>
-              <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-                <p className="text-slate-600 leading-relaxed">
-                  Placeholder for animated diagrams and step-by-step protocol explanation for {title}.
+              <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm leading-relaxed text-slate-600 space-y-4">
+                <p>
+                  This technique facilitates real-time interaction by managing the lifecycle of the network connection in a specific way.
+                </p>
+                <div className="bg-slate-50 p-6 rounded-2xl border border-slate-100 font-mono text-sm text-blue-600">
+                  // Connection Handshake Sequence<br/>
+                  1. Client requests connection<br/>
+                  2. Server validates and upgrades<br/>
+                  3. Continuous data flow established
+                </div>
+                <p>
+                  By understanding the underlying packet exchange, developers can optimize for latency, bandwidth, and battery life on mobile devices.
                 </p>
               </div>
             </div>
           )}
           {activeTab === 'when' && (
-            <div className="max-w-3xl mx-auto space-y-6">
-              <h2 className="text-2xl font-bold flex items-center">
-                <Zap className="mr-2 text-yellow-500" /> Use Cases & Trade-offs
-              </h2>
-              <div className="grid md:grid-cols-2 gap-6">
-                <div className="bg-green-50 p-6 rounded-xl border border-green-100">
-                  <h3 className="font-bold text-green-800 mb-2">Pros</h3>
-                  <ul className="text-green-700 text-sm space-y-2">
-                    <li>• Native support in browsers (no libraries needed)</li>
-                    <li>• Extremely efficient for one-way server-to-client streams</li>
-                    <li>• Automatic reconnection and event ID tracking built-in</li>
+            <div className="max-w-4xl mx-auto space-y-10 pb-20">
+              <div className="text-center space-y-2">
+                <h2 className="text-3xl font-black text-slate-900 tracking-tight">Architectural Guide</h2>
+                <p className="text-slate-500 italic">Evaluating {title} for your production system.</p>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-8">
+                <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                  <h3 className="font-bold text-green-600 flex items-center mb-6 uppercase tracking-wider text-xs">
+                    <CheckCircle2 size={16} className="mr-2" /> Why choose this?
+                  </h3>
+                  <ul className="space-y-4">
+                    {info.pros.map((p, i) => (
+                      <li key={i} className="flex items-start text-sm text-slate-700 leading-relaxed">
+                        <span className="w-1.5 h-1.5 rounded-full bg-green-500 mt-2 mr-3 flex-shrink-0" />
+                        {p}
+                      </li>
+                    ))}
                   </ul>
                 </div>
-                <div className="bg-red-50 p-6 rounded-xl border border-red-100">
-                  <h3 className="font-bold text-red-800 mb-2">Cons</h3>
-                  <ul className="text-red-700 text-sm space-y-2">
-                    <li>• Unidirectional only (Client cannot send back)</li>
-                    <li>• Limited number of concurrent connections per browser/domain</li>
-                    <li>• HTTP-only (cannot use binary protocols directly)</li>
+                <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                  <h3 className="font-bold text-red-500 flex items-center mb-6 uppercase tracking-wider text-xs">
+                    <AlertTriangle size={16} className="mr-2" /> Key Limitations
+                  </h3>
+                  <ul className="space-y-4">
+                    {info.cons.map((c, i) => (
+                      <li key={i} className="flex items-start text-sm text-slate-700 leading-relaxed">
+                        <span className="w-1.5 h-1.5 rounded-full bg-red-400 mt-2 mr-3 flex-shrink-0" />
+                        {c}
+                      </li>
+                    ))}
                   </ul>
                 </div>
+              </div>
+
+              <div className="bg-blue-600 rounded-3xl p-10 text-white shadow-xl shadow-blue-100 relative overflow-hidden">
+                <div className="relative z-10 grid md:grid-cols-2 gap-10 items-center">
+                  <div>
+                    <h3 className="text-2xl font-bold mb-4 flex items-center">
+                      <Lightbulb className="mr-3 text-blue-200" /> Ideal Use Cases
+                    </h3>
+                    <div className="grid gap-3">
+                      {info.useCases.map((u, i) => (
+                        <div key={i} className="bg-blue-500/30 backdrop-blur-sm p-4 rounded-xl border border-white/10 text-sm font-medium">
+                          {u}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="bg-white/10 backdrop-blur-md rounded-2xl p-8 border border-white/20">
+                    <h3 className="text-sm font-bold uppercase tracking-widest text-blue-200 mb-6 flex items-center">
+                      <Building2 size={16} className="mr-2" /> Real-world Adoption
+                    </h3>
+                    <div className="grid grid-cols-2 gap-4">
+                      {info.realWorld.map((app, i) => (
+                        <div key={i} className="flex flex-col items-center p-4 bg-white/10 rounded-xl hover:bg-white/20 transition-colors cursor-default">
+                          <span className="text-3xl mb-2">{app.logo}</span>
+                          <span className="text-[10px] font-bold uppercase text-white/80">{app.name}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                {/* Decorative background circle */}
+                <div className="absolute -bottom-20 -right-20 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
               </div>
             </div>
           )}
