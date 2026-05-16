@@ -35,6 +35,8 @@ const navItems = [
   { path: '/push-notifications', label: 'Push Notifications', icon: Bell },
 ];
 
+import { useNetwork } from '../contexts/NetworkContext';
+
 interface DemoShellProps {
   children: React.ReactNode;
   title: string;
@@ -46,6 +48,7 @@ export default function DemoShell({ children, title, description }: DemoShellPro
   const [isInspectorOpen, setIsInspectorOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'demo' | 'how' | 'when'>('demo');
   const location = useLocation();
+  const { stats, logs } = useNetwork();
 
   return (
     <div className="flex h-screen bg-slate-50 overflow-hidden font-sans text-slate-900">
@@ -201,32 +204,46 @@ export default function DemoShell({ children, title, description }: DemoShellPro
             <div className="grid grid-cols-2 gap-4">
               <div className="bg-slate-50 p-3 rounded-lg border border-slate-100">
                 <span className="text-[10px] uppercase text-slate-500 font-bold block mb-1">Status</span>
-                <span className="text-green-600 font-bold flex items-center text-sm">
-                  <span className="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></span>
-                  Connected
+                <span className={`font-bold flex items-center text-sm ${
+                  stats.status === 'connected' ? 'text-green-600' : 
+                  stats.status === 'connecting' ? 'text-yellow-600' : 
+                  'text-red-600'
+                }`}>
+                  <span className={`w-2 h-2 rounded-full mr-2 ${
+                    stats.status === 'connected' ? 'bg-green-500 animate-pulse' : 
+                    stats.status === 'connecting' ? 'bg-yellow-500 animate-bounce' : 
+                    'bg-red-500'
+                  }`}></span>
+                  {stats.status.charAt(0).toUpperCase() + stats.status.slice(1)}
                 </span>
               </div>
               <div className="bg-slate-50 p-3 rounded-lg border border-slate-100">
                 <span className="text-[10px] uppercase text-slate-500 font-bold block mb-1">Latency</span>
-                <span className="font-bold text-sm">24ms</span>
+                <span className="font-bold text-sm">{stats.latency}ms</span>
               </div>
               <div className="bg-slate-50 p-3 rounded-lg border border-slate-100">
                 <span className="text-[10px] uppercase text-slate-500 font-bold block mb-1">Sent</span>
-                <span className="font-bold text-sm">1.2 KB</span>
+                <span className="font-bold text-sm">{(stats.bytesSent / 1024).toFixed(2)} KB</span>
               </div>
               <div className="bg-slate-50 p-3 rounded-lg border border-slate-100">
                 <span className="text-[10px] uppercase text-slate-500 font-bold block mb-1">Received</span>
-                <span className="font-bold text-sm">4.8 KB</span>
+                <span className="font-bold text-sm">{(stats.bytesReceived / 1024).toFixed(2)} KB</span>
               </div>
             </div>
             
             <div>
               <h4 className="text-xs font-bold text-slate-500 uppercase mb-3">Live Message Log</h4>
-              <div className="space-y-2 font-mono text-[11px] bg-slate-900 text-slate-300 p-4 rounded-lg h-96 overflow-y-auto">
-                <div className="text-blue-400">[21:15:07] Connecting...</div>
-                <div className="text-green-400">[21:15:08] Connected to /api/demo</div>
-                <div className="text-slate-500">[21:15:10] Sent: {"{ action: 'subscribe' }"}</div>
-                <div className="text-yellow-400">[21:15:12] Received: {"{ type: 'update', data: '...' }"}</div>
+              <div className="space-y-2 font-mono text-[11px] bg-slate-900 text-slate-300 p-4 rounded-lg h-96 overflow-y-auto flex flex-col-reverse">
+                {logs.map((log, i) => (
+                  <div key={i} className={
+                    log.type === 'sent' ? 'text-slate-500' :
+                    log.type === 'received' ? 'text-yellow-400' :
+                    log.type === 'error' ? 'text-red-400' :
+                    'text-blue-400'
+                  }>
+                    [{log.timestamp}] {log.message}
+                  </div>
+                ))}
               </div>
             </div>
           </div>

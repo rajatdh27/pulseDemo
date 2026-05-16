@@ -14,26 +14,30 @@ import DecisionTree from './routes/DecisionTree';
 import ScalingLab from './routes/ScalingLab';
 import Playground from './routes/Playground';
 
+import { NetworkProvider } from './contexts/NetworkContext';
+
 function App() {
   return (
-    <Router>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/short-polling" element={<ShortPolling />} />
-        <Route path="/long-polling" element={<LongPolling />} />
-        <Route path="/sse" element={<SSE />} />
-        <Route path="/websockets" element={<WebSockets />} />
-        <Route path="/socket-io" element={<SocketIO />} />
-        <Route path="/webrtc" element={<WebRTC />} />
-        <Route path="/http2-push" element={<HTTP2Push />} />
-        <Route path="/grpc-streaming" element={<GRPCStreaming />} />
-        <Route path="/mqtt" element={<MQTT />} />
-        <Route path="/push-notifications" element={<PushNotifications />} />
-        <Route path="/decision-tree" element={<DecisionTree />} />
-        <Route path="/scaling-lab" element={<ScalingLab />} />
-        <Route path="/playground" element={<Playground />} />
-      </Routes>
-    </Router>
+    <NetworkProvider>
+      <Router>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/short-polling" element={<ShortPolling />} />
+          <Route path="/long-polling" element={<LongPolling />} />
+          <Route path="/sse" element={<SSE />} />
+          <Route path="/websockets" element={<WebSockets />} />
+          <Route path="/socket-io" element={<SocketIO />} />
+          <Route path="/webrtc" element={<WebRTC />} />
+          <Route path="/http2-push" element={<HTTP2Push />} />
+          <Route path="/grpc-streaming" element={<GRPCStreaming />} />
+          <Route path="/mqtt" element={<MQTT />} />
+          <Route path="/push-notifications" element={<PushNotifications />} />
+          <Route path="/decision-tree" element={<DecisionTree />} />
+          <Route path="/scaling-lab" element={<ScalingLab />} />
+          <Route path="/playground" element={<Playground />} />
+        </Routes>
+      </Router>
+    </NetworkProvider>
   );
 }
 
