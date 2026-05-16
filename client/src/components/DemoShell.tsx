@@ -186,7 +186,7 @@ const contentMap: Record<string, TabContent> = {
       { name: 'WhatsApp Calls', logo: '📱' }
     ]
   },
-  'MQTT': {
+  'MQTT (IoT Protocol)': {
     pros: [
       'Extremely lightweight (perfect for low-power sensors)',
       'Topic-based Pub/Sub architecture is very flexible',
@@ -230,6 +230,52 @@ const contentMap: Record<string, TabContent> = {
     realWorld: [
       { name: 'YouTube Notifications', logo: '📺' },
       { name: 'E-commerce Alerts', logo: '🛒' }
+    ]
+  },
+  'HTTP/2 Server Push': {
+    pros: [
+      'Eliminates round-trip time for sub-resources (CSS, JS, Images)',
+      'Server-initiated delivery of assets before the browser asks',
+      'Uses existing HTTP/2 multiplexed connection',
+      'Improves perceived page load speed significantly'
+    ],
+    cons: [
+      'Being deprecated by modern browsers (Chrome) in favor of 103 Early Hints',
+      'Can waste bandwidth if the browser already has the asset cached',
+      'Requires HTTPS and server-side support for protocol-level push',
+      'Hard to fine-tune without causing "buffer bloat"'
+    ],
+    useCases: [
+      'Critical path CSS/JS preloading',
+      'Single Page Apps (SPAs) with large dependency trees',
+      'Images above the fold for faster LCP (Largest Contentful Paint)'
+    ],
+    realWorld: [
+      { name: 'Cloudflare Edge', logo: '☁️' },
+      { name: 'Akamai CDN', logo: '🌐' }
+    ]
+  },
+  'gRPC Streaming': {
+    pros: [
+      'Extremely high performance via binary Protocol Buffers',
+      'Native support for four different streaming modes',
+      'Strongly typed contracts (IDL) ensure system-wide consistency',
+      'Highly efficient header compression (HPACK)'
+    ],
+    cons: [
+      'Requires gRPC-Web proxy for browser compatibility',
+      'Not human-readable (binary format makes debugging harder)',
+      'Steeper learning curve than REST or GraphQL',
+      'Not all load balancers support gRPC multiplexing'
+    ],
+    useCases: [
+      'Internal microservice-to-microservice communication',
+      'High-throughput data ingestion pipelines',
+      'Real-time dashboards for backend infrastructure'
+    ],
+    realWorld: [
+      { name: 'Netflix Services', logo: '🎬' },
+      { name: 'Kubernetes API', logo: '☸️' }
     ]
   }
 };
