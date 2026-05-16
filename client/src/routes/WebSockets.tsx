@@ -33,49 +33,6 @@ export default function WebSockets() {
   const isDrawingRef = useRef(false);
   const lastPointRef = useRef<Point | null>(null);
 
-  const connect = () => {
-    if (wsRef.current) return;
-
-    addLog('Connecting to WebSocket...', 'info');
-    updateStats({ status: 'connecting' });
-    
-    const ws = new WebSocket(`ws://${window.location.hostname}:3001/ws`);
-    wsRef.current = ws;
-
-    ws.onopen = () => {
-      setIsConnected(true);
-      addLog('WebSocket connection established', 'info');
-      updateStats({ status: 'connected' });
-    };
-
-    ws.onmessage = (event) => {
-      const action = JSON.parse(event.data) as WSAction;
-      
-      if (action.type === 'draw') {
-        drawOnCanvas(action.from, action.to, action.color, false);
-      } else if (action.type === 'chat') {
-        setMessages(prev => [...prev, action.text]);
-      }
-      
-      addLog(`Received ${action.type} message`, 'received');
-      updateStats({ bytesReceived: event.data.length });
-    };
-
-    ws.onclose = () => {
-      setIsConnected(false);
-      addLog('WebSocket connection closed', 'info');
-      updateStats({ status: 'disconnected' });
-      wsRef.current = null;
-    };
-  };
-
-  const disconnect = () => {
-    if (wsRef.current) {
-      wsRef.current.close();
-      wsRef.current = null;
-    }
-  };
-
   const drawOnCanvas = (from: Point, to: Point, color: string, emit: boolean) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -98,6 +55,73 @@ export default function WebSockets() {
       updateStats({ bytesSent: data.length });
     }
   };
+
+  useEffect(() => {
+    let isMounted = true;
+    let ws: WebSocket | null = null;
+
+    const connect = () => {
+      addLog('Connecting to WebSocket...', 'info');
+      updateStats({ status: 'connecting' });
+      
+      ws = new WebSocket(`ws://${window.location.hostname}:3001/ws`);
+      wsRef.current = ws;
+
+      ws.onopen = () => {
+        if (!isMounted) {
+          ws?.close();
+          return;
+        }
+        setIsConnected(true);
+        addLog('WebSocket connection established', 'info');
+        updateStats({ status: 'connected' });
+      };
+
+      ws.onmessage = (event) => {
+        if (!isMounted) return;
+        try {
+          const action = JSON.parse(event.data) as WSAction;
+          if (action.type === 'draw') {
+            drawOnCanvas(action.from, action.to, action.color, false);
+          } else if (action.type === 'chat') {
+            setMessages(prev => [...prev, action.text]);
+          }
+          addLog(`Received ${action.type} message`, 'received');
+          updateStats({ bytesReceived: event.data.length });
+        } catch (e) {
+          console.error('WS Message Parse Error:', e);
+        }
+      };
+
+      ws.onclose = () => {
+        if (isMounted) {
+          setIsConnected(false);
+          addLog('WebSocket connection closed', 'info');
+          updateStats({ status: 'disconnected' });
+        }
+        wsRef.current = null;
+      };
+
+      ws.onerror = (err) => {
+        if (isMounted) {
+          addLog('WebSocket error occurred', 'error');
+          console.error('WS Error:', err);
+        }
+      };
+    };
+
+    connect();
+
+    return () => {
+      isMounted = false;
+      if (ws) {
+        if (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING) {
+          ws.close();
+        }
+      }
+      wsRef.current = null;
+    };
+  }, []);
 
   const handleMouseDown = (e: React.MouseEvent) => {
     isDrawingRef.current = true;
@@ -141,11 +165,6 @@ export default function WebSockets() {
     updateStats({ bytesSent: data.length });
     addLog('Sent chat message', 'sent');
   };
-
-  useEffect(() => {
-    connect();
-    return () => disconnect();
-  }, []);
 
   return (
     <DemoShell 
